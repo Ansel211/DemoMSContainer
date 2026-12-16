@@ -51,8 +51,9 @@ public class GatewayErrorFilter extends OncePerRequestFilter {
 
     private String mensajeServicioNoDisponible(Throwable ex) {
         for (Throwable t = ex; t != null; t = t.getCause()) {
-            if (t instanceof HttpServerErrorException.ServiceUnavailable sue) {
-                String texto = sue.getStatusText();
+            // LoadBalancer lanza HttpServerErrorException (clase base) con status 503
+            if (t instanceof HttpServerErrorException hse && hse.getStatusCode().value() == 503) {
+                String texto = hse.getStatusText();
                 int i = texto.indexOf("for ");
                 String servicio = i >= 0 ? texto.substring(i + 4).trim() : "solicitado";
                 return "El servicio " + servicio + " no está disponible todavía; intente nuevamente en unos segundos";
