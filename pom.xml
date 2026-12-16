@@ -31,6 +31,7 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
+      <version>1.18.36</version>
       <optional>true</optional>
     </dependency>
   </dependencies>
@@ -58,6 +59,9 @@
     <module>DemoMSConfig</module>
     <module>DemoMSEureka</module>
     <module>DemoMSGateway</module>
+    <module>DemoMSCasos</module>
+    <module>DemoMSDemografia</module>
+    <module>DemoMSMatrices</module>
   </modules>
 
 </project>
