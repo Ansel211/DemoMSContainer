@@ -9,3 +9,7 @@ eureka:
     fetch-registry: false
     serviceUrl:
       defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    # Entorno de desarrollo: los servicios nuevos se ven en ~5 s en vez de ~30 s
+    response-cache-update-interval-ms: 5000
+    enable-self-preservation: false

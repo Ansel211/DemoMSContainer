@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-ms-config
+  namespace: minsa-dengue
+  labels: { app: demo-ms-config }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: demo-ms-config }
+  template:
+    metadata:
+      labels: { app: demo-ms-config }
+    spec:
+      containers:
+        - name: demo-ms-config
+          image: minsa-dengue/demo-ms-config:1.0
+          imagePullPolicy: IfNotPresent   # imágenes construidas localmente con docker compose build
+          ports:
+            - containerPort: 8888
+          resources:
+            requests: { memory: "256Mi", cpu: "100m" }
+            limits: { memory: "512Mi" }
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8888 }
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8888 }
+            initialDelaySeconds: 90
+            periodSeconds: 15
+            failureThreshold: 4
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-ms-config
+  namespace: minsa-dengue
+spec:
+  type: ClusterIP
+  selector: { app: demo-ms-config }
+  ports:
+    - port: 8888
+      targetPort: 8888

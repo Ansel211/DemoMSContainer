@@ -1,5 +1,6 @@
 package com.demo.casos.service;
 
+import com.demo.casos.exception.RecursoNoEncontradoException;
 import com.demo.casos.model.CasoDengue;
 import com.demo.casos.repository.CasoDengueRepository;
 import org.springframework.stereotype.Service;
@@ -18,21 +19,32 @@ public class CasoDengueService {
     }
 
     public List<CasoDengue> listar(String departamento) {
-        if (departamento != null && !departamento.isBlank() && !departamento.equalsIgnoreCase("NACIONAL")) {
-            return repository.findByDepartamentoIgnoreCase(departamento);
+        if (esDepartamento(departamento)) {
+            return repository.findByDepartamentoIgnoreCase(departamento.trim());
         }
         return repository.findAll();
     }
 
     public CasoDengue obtenerPorId(Long id) {
-        return repository.findById(id).orElseThrow();
+        return repository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el caso de dengue con id " + id));
     }
 
     public CasoDengue crear(CasoDengue caso) {
+        caso.setId(null);
+        return repository.save(caso);
+    }
+
+    public CasoDengue actualizar(Long id, CasoDengue caso) {
+        obtenerPorId(id);
+        caso.setId(id);
         return repository.save(caso);
     }
 
     public void eliminar(Long id) {
+        if (!repository.existsById(id)) {
+            throw new RecursoNoEncontradoException("No existe el caso de dengue con id " + id);
+        }
         repository.deleteById(id);
     }
 
@@ -46,7 +58,7 @@ public class CasoDengueService {
         int fallecidos = registros.stream().mapToInt(c -> safe(c.getFallecidos())).sum();
 
         Map<String, Object> resp = new LinkedHashMap<>();
-        resp.put("ambito", departamento == null || departamento.isBlank() ? "NACIONAL" : departamento);
+        resp.put("ambito", esDepartamento(departamento) ? departamento.trim().toUpperCase() : "NACIONAL");
         resp.put("casosTotales", confirmados + probables);
         resp.put("confirmados", confirmados);
         resp.put("probables", probables);
@@ -54,6 +66,10 @@ public class CasoDengueService {
         resp.put("casosGestantes", gestantes);
         resp.put("fallecidos", fallecidos);
         return resp;
+    }
+
+    private boolean esDepartamento(String departamento) {
+        return departamento != null && !departamento.isBlank() && !departamento.trim().equalsIgnoreCase("NACIONAL");
     }
 
     private int safe(Integer val) {

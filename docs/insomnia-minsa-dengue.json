@@ -1,0 +1,476 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-16T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_minsa_dengue",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "MINSA-DENGUE · Sala Situacional (HU001)",
+      "scope": "collection",
+      "description": "Todas las peticiones pasan por el API Gateway (base_url). Swagger UI: {{ _.base_url }}/swagger-ui.html"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_minsa_dengue",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "caso_id": "1",
+        "indicador_id": "1",
+        "matriz_id": "REEMPLAZAR_CON_ID_DE_MONGO"
+      }
+    },
+    {
+      "_id": "fld_001",
+      "_type": "request_group",
+      "parentId": "wrk_minsa_dengue",
+      "name": "1. Casos (PostgreSQL)",
+      "description": "DemoMSCasos"
+    },
+    {
+      "_id": "req_002",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Listar todos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_003",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Listar por departamento",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos?departamento=PIURA",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Resumen nacional (KPIs)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos/resumen",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Resumen por departamento",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos/resumen?departamento=PIURA",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Obtener por id",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos/{{ _.caso_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Crear",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/casos",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"PIURA\",\n  \"anio\": 2026,\n  \"semanaEpidemiologica\": 51,\n  \"confirmados\": 130,\n  \"probables\": 40,\n  \"recuperados\": 95,\n  \"gestantes\": 2,\n  \"fallecidos\": 1,\n  \"fechaCorte\": \"2026-12-19\"\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Actualizar",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/casos/{{ _.caso_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"PIURA\",\n  \"anio\": 2026,\n  \"semanaEpidemiologica\": 51,\n  \"confirmados\": 150,\n  \"probables\": 40,\n  \"recuperados\": 95,\n  \"gestantes\": 2,\n  \"fallecidos\": 1,\n  \"fechaCorte\": \"2026-12-19\"\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Eliminar",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/casos/{{ _.caso_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Error 400 (validación)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/casos",
+      "description": "Devuelve status 400 con message y errores por campo",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"\",\n  \"anio\": 1990,\n  \"semanaEpidemiologica\": 60,\n  \"confirmados\": -5,\n  \"probables\": 1\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "fld_001",
+      "name": "Error 404",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos/999999",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "fld_012",
+      "_type": "request_group",
+      "parentId": "wrk_minsa_dengue",
+      "name": "2. Demografía (MySQL)",
+      "description": "DemoMSDemografia"
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Listar todos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/demografia",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Filtrar por DIRIS/GERESA/DIRESA",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/demografia?diris=piura",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Obtener por id",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/demografia/{{ _.indicador_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Crear",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/demografia",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"dirisGeresaDiresa\": \"DIRESA ICA\",\n  \"cursoVida\": \"ADULTO MAYOR\",\n  \"sexo\": \"M\",\n  \"confirmados\": 12,\n  \"probables\": 4,\n  \"fallecidos\": 1,\n  \"tasaIncidencia\": 20.4,\n  \"letalidad\": 8.33\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Actualizar",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/demografia/{{ _.indicador_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"dirisGeresaDiresa\": \"DIRESA ICA\",\n  \"cursoVida\": \"ADULTO MAYOR\",\n  \"sexo\": \"M\",\n  \"confirmados\": 15,\n  \"probables\": 4,\n  \"fallecidos\": 1,\n  \"tasaIncidencia\": 20.4,\n  \"letalidad\": 8.33\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Eliminar",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/demografia/{{ _.indicador_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "fld_012",
+      "name": "Error 400 (validación)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/demografia",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"dirisGeresaDiresa\": \"DIRESA ICA\",\n  \"cursoVida\": \"BEBE\",\n  \"sexo\": \"X\",\n  \"confirmados\": 1,\n  \"probables\": 0,\n  \"fallecidos\": 0,\n  \"letalidad\": 150\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "fld_020",
+      "_type": "request_group",
+      "parentId": "wrk_minsa_dengue",
+      "name": "3. Matrices (MongoDB)",
+      "description": "DemoMSMatrices. El id es un ObjectId de Mongo: copie uno de 'Listar' en la variable matriz_id"
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Listar todas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/matrices",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Listar por departamento",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/matrices?departamento=PIURA",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Consolidado con Casos (Feign)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/matrices/consolidado-casos?departamento=PIURA",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Obtener por id",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/matrices/{{ _.matriz_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Crear (total calculado)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/matrices",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"ICA\",\n  \"anio\": 2026,\n  \"tipo\": \"CONFIRMADOS\",\n  \"casosPorSemana\": {\n    \"SE48\": 12,\n    \"SE49\": 18,\n    \"SE50\": 25\n  }\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_026",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Actualizar",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/matrices/{{ _.matriz_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"ICA\",\n  \"anio\": 2026,\n  \"tipo\": \"CONFIRMADOS\",\n  \"casosPorSemana\": {\n    \"SE48\": 12,\n    \"SE49\": 18,\n    \"SE50\": 30,\n    \"SE51\": 34\n  }\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "req_027",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Eliminar",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/matrices/{{ _.matriz_id }}",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_028",
+      "_type": "request",
+      "parentId": "fld_020",
+      "name": "Error 400 (validación)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/matrices",
+      "description": "",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"departamento\": \"ICA\",\n  \"anio\": 2026,\n  \"tipo\": \"OTROS\",\n  \"casosPorSemana\": {\n    \"SE99\": -1\n  }\n}"
+      },
+      "parameters": []
+    },
+    {
+      "_id": "fld_029",
+      "_type": "request_group",
+      "parentId": "wrk_minsa_dengue",
+      "name": "4. Infraestructura",
+      "description": "Salud y documentación"
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "fld_029",
+      "name": "Gateway health",
+      "method": "GET",
+      "url": "{{ _.base_url }}/actuator/health",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_031",
+      "_type": "request",
+      "parentId": "fld_029",
+      "name": "OpenAPI Casos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/casos/v3/api-docs",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_032",
+      "_type": "request",
+      "parentId": "fld_029",
+      "name": "OpenAPI Demografía",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/demografia/v3/api-docs",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    },
+    {
+      "_id": "req_033",
+      "_type": "request",
+      "parentId": "fld_029",
+      "name": "OpenAPI Matrices",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/matrices/v3/api-docs",
+      "description": "",
+      "headers": [],
+      "body": {},
+      "parameters": []
+    }
+  ]
+}

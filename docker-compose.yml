@@ -1,0 +1,156 @@
+# MINSA-DENGUE · Sala Situacional Diaria (HU001)
+#
+#   mvn -DskipTests package          # 1) empaquetar los jar (desde la raíz)
+#   docker compose up -d --build     # 2) levantar todo
+#
+# Gateway:     http://localhost:8080   (Swagger UI: http://localhost:8080/swagger-ui.html)
+# Eureka:      http://localhost:8761
+# Config:      http://localhost:8888
+# Bases (host): PostgreSQL 5433, MySQL 3307, MongoDB 27018  (no chocan con instalaciones locales)
+
+name: minsa-dengue
+
+x-spring-cloud: &spring-cloud
+  SPRING_CONFIG_IMPORT: configserver:http://demo-ms-config:8888
+  SPRING_CLOUD_CONFIG_FAIL_FAST: "true"
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://demo-ms-eureka:8761/eureka/
+  OPENAPI_SERVER_URL: http://localhost:8080
+
+x-java-healthcheck: &java-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 18
+  start_period: 30s
+
+services:
+  # ---------------- Bases de datos ----------------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dengue_casos
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports: ["5433:5432"]
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d dengue_casos"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: dengue_demografia
+    ports: ["3307:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongo:
+    image: mongo:7
+    ports: ["27018:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ---------------- Infraestructura ----------------
+  demo-ms-config:
+    build: ./DemoMSConfig
+    image: minsa-dengue/demo-ms-config:1.0
+    ports: ["8888:8888"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/actuator/health"]
+      <<: *java-healthcheck
+
+  demo-ms-eureka:
+    build: ./DemoMSEureka
+    image: minsa-dengue/demo-ms-eureka:1.0
+    environment:
+      SPRING_CONFIG_IMPORT: configserver:http://demo-ms-config:8888
+      SPRING_CLOUD_CONFIG_FAIL_FAST: "true"
+      EUREKA_INSTANCE_HOSTNAME: demo-ms-eureka
+    ports: ["8761:8761"]
+    mem_limit: 512m
+    depends_on:
+      demo-ms-config: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      <<: *java-healthcheck
+
+  # ---------------- Microservicios de negocio ----------------
+  demo-ms-casos:
+    build: ./DemoMSCasos
+    image: minsa-dengue/demo-ms-casos:1.0
+    environment:
+      <<: *spring-cloud
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dengue_casos
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+      demo-ms-eureka: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      <<: *java-healthcheck
+
+  demo-ms-demografia:
+    build: ./DemoMSDemografia
+    image: minsa-dengue/demo-ms-demografia:1.0
+    environment:
+      <<: *spring-cloud
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/dengue_demografia?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    mem_limit: 512m
+    depends_on:
+      mysql: { condition: service_healthy }
+      demo-ms-eureka: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health"]
+      <<: *java-healthcheck
+
+  demo-ms-matrices:
+    build: ./DemoMSMatrices
+    image: minsa-dengue/demo-ms-matrices:1.0
+    environment:
+      <<: *spring-cloud
+      SPRING_MONGODB_URI: mongodb://mongo:27017/dengue_matrices
+    mem_limit: 512m
+    depends_on:
+      mongo: { condition: service_healthy }
+      demo-ms-eureka: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8083/actuator/health"]
+      <<: *java-healthcheck
+
+  # ---------------- Gateway (punto de entrada del portal) ----------------
+  demo-ms-gateway:
+    build: ./DemoMSGateway
+    image: minsa-dengue/demo-ms-gateway:1.0
+    environment:
+      <<: *spring-cloud
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+    ports: ["8080:8080"]
+    mem_limit: 512m
+    depends_on:
+      demo-ms-casos: { condition: service_healthy }
+      demo-ms-demografia: { condition: service_healthy }
+      demo-ms-matrices: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      <<: *java-healthcheck
+
+volumes:
+  pg-data:
+  mysql-data:
+  mongo-data:

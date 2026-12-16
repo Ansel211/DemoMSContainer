@@ -5,11 +5,16 @@ spring:
   # Boot 4: spring.data.mongodb.uri fue reemplazada por spring.mongodb.uri
   mongodb:
     uri: ${SPRING_MONGODB_URI:mongodb://localhost:27017/dengue_matrices}
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
 
 eureka:
   instance:
     prefer-ip-address: true
   client:
+    registry-fetch-interval-seconds: 5
     serviceUrl:
       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
 
@@ -18,3 +23,13 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  openapi:
+    server-url: ${OPENAPI_SERVER_URL:http://localhost:8080}
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+
+springdoc:
+  api-docs:
+    path: /api/matrices/v3/api-docs
